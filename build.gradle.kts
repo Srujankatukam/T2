@@ -4,6 +4,8 @@ plugins {
     id("java")
     id("application")
     id("com.google.protobuf") version "0.9.4"
+    id("org.springframework.boot") version "3.2.0"
+    id("io.spring.dependency-management") version "1.1.4"
 }
 
 group = "nokia.grpc"
@@ -17,6 +19,14 @@ val grpcVersion = "1.64.0"
 val protobufVersion = "3.25.3"
 
 dependencies {
+    // Spring Boot dependencies
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-aop")
+    
+    // Database
+    runtimeOnly("com.h2database:h2")
+    
     implementation("io.grpc:grpc-netty-shaded:${grpcVersion}")
     implementation("io.grpc:grpc-protobuf:${grpcVersion}")
     implementation("io.grpc:grpc-stub:${grpcVersion}")
@@ -39,6 +49,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.9")
     implementation("ch.qos.logback:logback-classic:1.4.11")
 
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.mockito:mockito-core:5.5.0")
@@ -83,14 +94,14 @@ tasks.test {
 }
 
 application {
-    mainClass.set("com.nokia.grpc2sztp.Application")
+    mainClass.set("com.nokia.grpc2sztp.SpringBootApplication")
 }
 
 // Create fat JAR with all dependencies
 tasks.jar {
     manifest {
         attributes(
-            "Main-Class" to "com.nokia.grpc2sztp.Application"
+            "Main-Class" to "com.nokia.grpc2sztp.SpringBootApplication"
         )
     }
     from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
